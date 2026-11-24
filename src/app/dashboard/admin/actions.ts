@@ -3,6 +3,7 @@
 import { getAuthUser } from "@/app/actions";
 import { Table, Widgets, WidgetVersions } from "@/lib/db";
 import models from "@/lib/db/models";
+import { cacheLife, cacheTag, updateTag } from "next/cache";
 
 export const getPendingReviews = async () => {
   const data: (WidgetVersions & Pick<Widgets, "key">)[] = await models
@@ -15,6 +16,10 @@ export const getPendingReviews = async () => {
 };
 
 export const getNotifications = async () => {
+  "use cache";
+  cacheLife("weeks");
+  cacheTag("notifications");
+
   return await models.Notifications().orderBy("created_at", "desc");
 };
 
@@ -36,6 +41,7 @@ export const sendNotification = async (
       link,
     })
     .returning("*");
+  updateTag("notifications");
 
   return res;
 };
@@ -47,4 +53,5 @@ export const removeNotification = async (id: number) => {
   }
 
   await models.Notifications().del().where("id", id);
+  updateTag("notifications");
 };

@@ -1,11 +1,24 @@
 import models from "@/lib/db/models";
+import { cacheLife, cacheTag } from "next/cache";
 import { NextRequest } from "next/server";
+
+const getNotifications = async () => {
+  "use cache";
+  cacheLife("weeks");
+  cacheTag("notifications");
+
+  return await models.Notifications().orderBy("created_at", "desc");
+};
 
 export const GET = async (_req: NextRequest) => {
   const headerArr = [
     { key: "Access-Control-Allow-Credentials", value: "true" },
     { key: "Access-Control-Allow-Origin", value: "*" },
     { key: "Access-Control-Allow-Methods", value: "GET" },
+    {
+      key: "Cache-Control",
+      value: "public, s-maxage=3600, stale-while-revalidate=30",
+    },
     {
       key: "Access-Control-Allow-Headers",
       value:
@@ -21,7 +34,7 @@ export const GET = async (_req: NextRequest) => {
     headers.set(h.key, h.value);
   });
 
-  const res = await models.Notifications().orderBy("created_at", "desc");
+  const res = await getNotifications();
 
   return new Response(JSON.stringify(res), {
     headers,
