@@ -38,10 +38,15 @@ const TagListPage = async (props: PageProps<"/tags">) => {
   const thumbs: { category_id: number; screenshot_src: string }[] = await db
     .from(
       models
-        .WidgetVersionCategories()
-        .select("category_id", db.raw("max(widget_version_id) as version_id"))
-        .whereIn("category_id", tagsIds)
-        .groupBy("category_id")
+        .WidgetVersionCategories("wvc")
+        .select(
+          "wvc.category_id",
+          db.raw("max(wvc.widget_version_id) as version_id"),
+        )
+        .join({ wv: Table.WidgetVersions }, "wvc.widget_version_id", "wv.id")
+        .where("wv.status", "PUBLISHED")
+        .whereIn("wvc.category_id", tagsIds)
+        .groupBy("wvc.category_id")
         .as("c"),
     )
     .select(
