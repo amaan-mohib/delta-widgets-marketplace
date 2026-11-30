@@ -192,7 +192,7 @@ export const createUploadJobs = async (
       fileName: item.fileName,
       key: item.assetId
         ? `asset_id:${item.assetId}`
-        : `${uploadKeyPrefix}/${item.fileName}`,
+        : `${uploadKeyPrefix}/${encodeURIComponent(item.fileName)}`,
       path: item.path,
       options: { type: "SCREENSHOT" },
       sortOrder: index,
