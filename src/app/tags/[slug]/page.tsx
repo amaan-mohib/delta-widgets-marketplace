@@ -8,7 +8,7 @@ import { Suspense } from "react";
 import TagPage from "./tag-page";
 import Loader from "@/components/loader";
 import { Metadata, ResolvingMetadata } from "next";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 
 export async function generateMetadata(
   { params }: PageProps<"/tags/[slug]">,
@@ -41,6 +41,7 @@ export async function generateMetadata(
 
 const Tag = async (props: PageProps<"/tags/[slug]">) => {
   "use cache";
+  cacheLife("max");
   cacheTag("widgets");
 
   const searchParams = await props.searchParams;

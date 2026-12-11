@@ -6,12 +6,17 @@ import TagList from "./components/tag-list";
 import db, { Table } from "@/lib/db";
 import Loader from "@/components/loader";
 import { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 
 export const metadata: Metadata = {
   title: "Tags",
 };
 
 const TagListPage = async (props: PageProps<"/tags">) => {
+  "use cache";
+  cacheLife("max");
+  cacheTag("widgets");
+
   const searchParams = await props.searchParams;
 
   const page = Number(searchParams.page || 1);

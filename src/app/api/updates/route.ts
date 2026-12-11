@@ -5,7 +5,7 @@ import { NextRequest } from "next/server";
 
 const getUpdates = async () => {
   "use cache";
-  cacheLife("weeks");
+  cacheLife("max");
   cacheTag("widgets");
 
   const widgets = await models

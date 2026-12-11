@@ -7,12 +7,17 @@ import { Suspense } from "react";
 import CategoryList from "./components/category-list";
 import Loader from "../../components/loader";
 import { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 
 export const metadata: Metadata = {
   title: "Categories",
 };
 
 const CategoryListPage = async (props: PageProps<"/categories">) => {
+  "use cache";
+  cacheLife("max");
+  cacheTag("widgets");
+
   const searchParams = await props.searchParams;
 
   const page = Number(searchParams.page || 1);

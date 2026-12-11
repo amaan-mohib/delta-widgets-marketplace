@@ -4,7 +4,7 @@ import { NextRequest } from "next/server";
 
 const getNotifications = async () => {
   "use cache";
-  cacheLife("weeks");
+  cacheLife("max");
   cacheTag("notifications");
 
   return await models.Notifications().orderBy("created_at", "desc");
