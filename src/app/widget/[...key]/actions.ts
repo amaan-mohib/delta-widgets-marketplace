@@ -22,7 +22,7 @@ export const getWidget = cache(
     isAdmin?: boolean;
   }) => {
     "use cache";
-    cacheLife("hours");
+    cacheLife("weeks");
     cacheTag(`widget-${widgetKey}${versionParam ? "" : `-${versionParam}`}`);
 
     const widget = await models.Widgets().where("key", widgetKey).first();
