@@ -188,11 +188,15 @@ export const createUploadJobs = async (
     });
   }
   (values.screenshots || []).forEach((item, index) => {
+    const fileName = item.fileName ?? `ss-${index}`;
+    const sanitizedFileName = encodeURIComponent(
+      fileName.toLowerCase().replace(/\s/g, "-"),
+    );
     uploadJobFiles.push({
-      fileName: item.fileName,
+      fileName,
       key: item.assetId
         ? `asset_id:${item.assetId}`
-        : `${uploadKeyPrefix}/${encodeURIComponent(item.fileName)}`,
+        : `${uploadKeyPrefix}/${sanitizedFileName}`,
       path: item.path,
       options: { type: "SCREENSHOT" },
       sortOrder: index,

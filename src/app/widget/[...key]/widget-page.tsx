@@ -8,11 +8,12 @@ import { getWidget } from "./actions";
 import Approval from "./components/approval";
 
 const WidgetPage = async (props: PageProps<"/widget/[...key]">) => {
-  const user = await getAuthUser();
   const params = await props.params;
   const searchParams = await props.searchParams;
   const { key } = params;
   const widgetKey = key.join("/");
+
+  const user = await getAuthUser();
   const isAdmin = user?.role === "admin";
 
   const data = await getWidget({
