@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshManifest } from "@/lib/manifests/publish";
 import { getAuthUser } from "@/app/actions";
 import { Table, Widgets, WidgetVersions } from "@/lib/db";
 import models from "@/lib/db/models";
@@ -43,7 +44,7 @@ export const sendNotification = async (
     .returning("*");
   updateTag("notifications");
 
-  return res;
+  return { notification: res, manifest: await refreshManifest("notifications") };
 };
 
 export const removeNotification = async (id: number) => {
@@ -54,4 +55,16 @@ export const removeNotification = async (id: number) => {
 
   await models.Notifications().del().where("id", id);
   updateTag("notifications");
+  return refreshManifest("notifications");
 };
+
+export async function regenerateManifests() {
+  const user = await getAuthUser();
+  if (user?.role !== "admin") return null;
+
+  const [notifications, updates] = await Promise.all([
+    refreshManifest("notifications"),
+    refreshManifest("updates"),
+  ]);
+  return { notifications, updates };
+}

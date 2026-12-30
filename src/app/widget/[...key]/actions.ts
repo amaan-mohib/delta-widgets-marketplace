@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshManifest } from "@/lib/manifests/publish";
 import { getAuthUser } from "@/app/actions";
 import { upsertTags } from "@/app/dashboard/upload/actions";
 import db, { Table, WidgetVersions } from "@/lib/db";
@@ -333,6 +334,9 @@ export const auditAction = async (
     console.error(error);
     throw new Error("Something went wrong while adding audit");
   }
+  if (action === "PUBLISHED" || (action !== "COMMENT" && widgetVersion.status === "PUBLISHED")) {
+    return refreshManifest("updates");
+  }
 };
 
 export const updateDownloadCount = async (
@@ -362,6 +366,7 @@ export const deleteWidget = async (
   if (version) {
     updateTag(`widget-${key}-${version}`);
   }
+  return refreshManifest("updates");
 };
 
 export const updateWidget = async (

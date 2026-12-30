@@ -1,3 +1,4 @@
+import Manifests from "./manifests";
 import { Metadata } from "next";
 import AdminPage from "./audit-page";
 import Notifications from "./notifications";
@@ -12,6 +13,7 @@ const Admin = () => {
   return (
     <div>
       <AdminPage />
+      <Manifests />
       <Notifications />
     </div>
   );

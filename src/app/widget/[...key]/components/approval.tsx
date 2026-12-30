@@ -35,15 +35,6 @@ const Approval: React.FC<ApprovalProps> = ({
   const [loading, setLoading] = useState(false);
   const [editor, setEditor] = useState<Editor | null>(null);
 
-  const getHistory = async () => {
-    try {
-      const data = await getAuditHistory(widgetVersion.id);
-      setAudits(data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   const onSubmit = async () => {
     if (
       ["PUBLISHED", "REJECTED", "SUSPENDED"].includes(action) &&
@@ -57,26 +48,37 @@ const Approval: React.FC<ApprovalProps> = ({
     try {
       setLoading(true);
       const notesText = editor?.getText() ?? "";
-      await auditAction(
+      const manifest = await auditAction(
         action,
         notesText ? (editor?.getHTML() ?? "") : "",
         widgetVersion.id,
         widgetKey,
       );
-      await getHistory();
+      if (manifest && !manifest.ok) {
+        alert("Review saved. The R2 update failed. Regenerate both manifests in Admin.");
+      }
+      await getAuditHistory(widgetVersion.id).then(setAudits).catch(console.error);
       editor && editor.commands.setContent("");
       setLoading(false);
       if (action !== "COMMENT") {
         window.location.reload();
       }
-    } catch (error: any) {
-      alert(error.message || error);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : String(error));
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    getHistory();
+    let active = true;
+    getAuditHistory(widgetVersion.id)
+      .then((data) => {
+        if (active) setAudits(data);
+      })
+      .catch(console.error);
+    return () => {
+      active = false;
+    };
   }, [widgetVersion.id]);
 
   return (

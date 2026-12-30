@@ -377,11 +377,14 @@ const Hero: React.FC<HeroProps> = ({
                       <Button
                         appearance="primary"
                         onClick={async () => {
-                          await deleteWidget(
+                          const manifest = await deleteWidget(
                             widget.id,
                             widget.key,
                             version.version,
                           );
+                          if (!manifest.ok) {
+                            alert("Widget deleted. The R2 update failed. Regenerate both manifests in Admin.");
+                          }
                           router.replace("/dashboard");
                         }}>
                         Delete widget

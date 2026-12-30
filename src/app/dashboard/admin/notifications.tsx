@@ -16,9 +16,8 @@ import {
   sendNotification,
 } from "./actions";
 
-interface NotificationsProps {}
-
-const Notifications: React.FC<NotificationsProps> = () => {
+const Notifications: React.FC = () => {
+  const [failed, setFailed] = useState(false);
   const [notifications, setNotifications] = useState<INotifications[]>([]);
 
   useEffect(() => {
@@ -42,7 +41,8 @@ const Notifications: React.FC<NotificationsProps> = () => {
         formValues.message,
         formValues.link,
       );
-      setNotifications((prev) => [res, ...prev]);
+      setFailed(!res.manifest.ok);
+      setNotifications((prev) => [res.notification, ...prev]);
       e.target.reset();
     } catch (error) {
       console.error(error);
@@ -51,7 +51,8 @@ const Notifications: React.FC<NotificationsProps> = () => {
 
   const onRemove = async (id: number) => {
     try {
-      await removeNotification(id);
+      const result = await removeNotification(id);
+      setFailed(!result.ok);
       setNotifications((prev) => prev.filter((i) => i.id !== id));
     } catch (error) {
       console.error(error);
@@ -61,6 +62,7 @@ const Notifications: React.FC<NotificationsProps> = () => {
   return (
     <section style={{ marginTop: 20 }}>
       <Title3>Notifications</Title3>
+      {failed && <p role="alert">Saved, but the R2 update failed. Regenerate both manifests above.</p>}
       <form onSubmit={onSubmit} style={{ marginTop: 20, maxWidth: 400 }}>
         <Field label={"Title"} required>
           <Input name="title" placeholder="Enter title" />
